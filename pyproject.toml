@@ -1,0 +1,34 @@
+[project]
+name = "intelligent-alert-system"
+version = "0.1.0"
+description = "An intelligent alert escalation and resolution system."
+authors = [
+    {name = "Laxmi Narayan"}
+]
+readme = "README.md"
+requires-python = ">=3.10,<4.0"
+dependencies = [
+    "fastapi[all] (>=0.121.1,<0.122.0)",
+    "uvicorn (>=0.38.0,<0.39.0)",
+    "sqlalchemy (>=2.0.44,<3.0.0)",
+    "psycopg2-binary (>=2.9.11,<3.0.0)",
+    "alembic (>=1.17.1,<2.0.0)",
+    "celery (>=5.5.3,<6.0.0)",
+    "fastapi-cache2[redis] (>=0.2.2,<0.3.0)",
+    "prometheus-fastapi-instrumentator (>=7.1.0,<8.0.0)",
+    "python-json-logger (>=4.0.0,<5.0.0)",
+    "passlib[bcrypt] (>=1.7.4,<2.0.0)",
+    "python-jose[cryptography] (>=3.5.0,<4.0.0)",
+    "pydantic-settings (>=2.11.0,<3.0.0)",
+    "gunicorn (>=23.0.0,<24.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[[tool.poetry.packages]]
+# This tells Poetry that your code is inside the 'src' directory
+include = "src/intelligent_alert_system"
+from = "src"

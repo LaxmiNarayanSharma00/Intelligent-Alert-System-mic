@@ -1,0 +1,20 @@
+
+{
+  "overspeed": {
+    "escalate_if": {
+      "count": 3,
+      "window_mins": 2,
+      "group_by": "driver_id"
+    }
+  },
+  "feedback_negative": {
+    "escalate_if": {
+      "count": 2,
+      "window_mins": 1440,
+      "group_by": "driver_id"
+    }
+  },
+  "compliance": {
+    "auto_close_if": "document_valid"
+  }
+}

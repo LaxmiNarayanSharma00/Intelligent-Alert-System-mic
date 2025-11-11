@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  # --- 🚀 NEW FRONTEND SERVICE 🚀 ---
+  frontend:
+    build: ./frontend  # Path to the frontend's Dockerfile
+    ports:
+      - "5173:5173"    # Map host port 5173 to container port 5173
+    volumes:
+      # Mount our local code into the container for
+      # live-reloading
+      - ./frontend:/app
+      # Exclude node_modules from the volume mount
+      - /app/node_modules
+    # This environment variable helps Vite's hot-reloading
+    # work reliably inside Docker
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - api # Wait for the API to be ready
+
+  # 1. The FastAPI Application (No changes)
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/alert_db
+      - REDIS_HOST=redis
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./main.py:/app/main.py
+      - ./gunicorn_conf.py:/app/gunicorn_conf.py
+      - ./pyproject.toml:/app/pyproject.toml
+      - ./poetry.lock:/app/poetry.lock
+
+  # 2. The PostgreSQL Database (No changes)
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=alert_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    ports:
+      - "5432:5432"
+
+  # 3. The Redis Cache & Broker (No changes)
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # 4. The Celery Worker (No changes)
+  worker:
+    build: .
+    restart: unless-stopped
+    command: celery -A src.intelligent_alert_system.workers.celery_app worker --loglevel=info
+    depends_on:
+      - redis
+      - db
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/alert_db
+      - REDIS_HOST=redis
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./main.py:/app/main.py
+      - ./gunicorn_conf.py:/app/gunicorn_conf.py
+      - ./pyproject.toml:/app/pyproject.toml
+      - ./poetry.lock:/app/poetry.lock
+
+  # 5. The Celery Beat Scheduler (No changes)
+  beat:
+    build: .
+    restart: unless-stopped
+    command: celery -A src.intelligent_alert_system.workers.celery_app beat --loglevel=info
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./main.py:/app/main.py
+      - ./gunicorn_conf.py:/app/gunicorn_conf.py
+      - ./pyproject.toml:/app/pyproject.toml
+      - ./poetry.lock:/app/poetry.lock
+
+volumes:
+  postgres_data:
+  redis_data:

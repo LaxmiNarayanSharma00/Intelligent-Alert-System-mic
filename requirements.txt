@@ -1,0 +1,28 @@
+# File: requirements.txt
+
+# --- Core API Framework ---
+fastapi[all]
+uvicorn[standard]
+
+# --- Database (ORM) ---
+sqlalchemy
+psycopg2-binary   # PostgreSQL driver, change if using another DB
+alembic           # For database migrations
+
+# --- Background Jobs & Broker ---
+celery
+redis
+
+# --- Caching ---
+fastapi-cache2[redis]
+
+# --- Monitoring ---
+prometheus-fastapi-instrumentator
+
+# --- Authentication ---
+passlib[bcrypt]
+python-jose[cryptography]
+
+# --- Settings Management ---
+pydantic-settings
+python-json-logger
